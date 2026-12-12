@@ -1,0 +1,39 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Mona Patel",
+      "status": "On track",
+      "recentActivity": "Published the first-run checklist and collected feedback from three new contributors.",
+      "priority": "High"
+    },
+    {
+      "name": "Release Readiness",
+      "owner": "Jordan Lee",
+      "status": "Needs attention",
+      "recentActivity": "Waiting on final API compatibility notes before the release candidate can be signed off.",
+      "priority": "High"
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Avery Chen",
+      "status": "In progress",
+      "recentActivity": "Updated the component inventory and shared accessible color tokens for review.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Community Playbook",
+      "owner": "Sam Rivera",
+      "status": "On track",
+      "recentActivity": "The support rotation guide is drafted; next up is a review with the community team.",
+      "priority": "Low"
+    },
+    {
+      "name": "Docs Search",
+      "owner": "Riley Morgan",
+      "status": "Blocked",
+      "recentActivity": "Indexing work is paused until the updated content export is available.",
+      "priority": "Medium"
+    }
+  ]
+}

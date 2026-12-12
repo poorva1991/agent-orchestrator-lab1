@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f7f4">
+    <meta name="description" content="A quick, clear overview of Mona's active projects, owners, status, and priorities.">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard">
+      <header class="dashboard-header">
+        <div class="brand-mark" aria-hidden="true">P<span>.</span></div>
+        <p class="eyebrow">Mona's team · Project overview</p>
+        <h1>Project Pulse</h1>
+        <p class="intro">A clear view of what’s moving, who’s on it, and where the team’s attention is needed.</p>
+        <div class="header-meta">
+          <span class="live-indicator"><span aria-hidden="true"></span> Team workspace</span>
+          <span id="project-count" class="project-count" aria-live="polite"></span>
+        </div>
+      </header>
+
+      <section class="project-section" aria-labelledby="projects-heading">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">The work, at a glance</p>
+            <h2 id="projects-heading">Active projects</h2>
+          </div>
+          <p class="section-note">Status and priority are labeled for quick scanning.</p>
+        </div>
+        <div id="project-list" class="project-grid" data-project-source="project-data.json" aria-live="polite" aria-busy="true">
+          <p class="dashboard-state" role="status">Loading project updates…</p>
+        </div>
+      </section>
+
+      <footer class="dashboard-footer">
+        <span>Built for thoughtful teamwork.</span>
+        <span>Project Pulse</span>
+      </footer>
+    </main>
+
+    <template id="project-card-template">
+      <article class="project-card">
+        <div class="card-topline">
+          <p class="project-owner"></p>
+          <span class="project-status"></span>
+        </div>
+        <h3 class="project-name"></h3>
+        <div class="card-activity">
+          <p class="field-label">Recent activity</p>
+          <p class="project-activity"></p>
+        </div>
+        <div class="card-bottomline">
+          <span class="field-label">Priority</span>
+          <span class="project-priority"></span>
+        </div>
+      </article>
+    </template>
+    <script>
+      const projectList = document.querySelector("#project-list");
+      const projectCount = document.querySelector("#project-count");
+      const cardTemplate = document.querySelector("#project-card-template");
+
+      const toneForStatus = (status) => {
+        const normalized = status.trim().toLowerCase();
+        if (normalized.includes("block") || normalized.includes("risk")) return "red";
+        if (normalized.includes("attention") || normalized.includes("delay")) return "amber";
+        if (normalized.includes("track") || normalized.includes("complete")) return "green";
+        return "neutral";
+      };
+
+      const toneForPriority = (priority) => {
+        const normalized = priority.trim().toLowerCase();
+        if (normalized === "high" || normalized === "urgent" || normalized === "critical") return "high";
+        if (normalized === "medium") return "medium";
+        if (normalized === "low") return "low";
+        return "neutral";
+      };
+
+      function showState(message, isError = false) {
+        const state = document.createElement("p");
+        state.className = isError ? "dashboard-state error-state" : "dashboard-state";
+        state.setAttribute("role", isError ? "alert" : "status");
+        state.textContent = message;
+        projectList.replaceChildren(state);
+      }
+
+      function renderProjects(projects) {
+        if (projects.length === 0) {
+          showState("No projects to show yet. Check back when the team has updates.");
+          projectCount.textContent = "No projects";
+          return;
+        }
+
+        const cards = projects.map((project) => {
+          const card = cardTemplate.content.firstElementChild.cloneNode(true);
+          card.querySelector(".project-owner").textContent = `Owned by ${project.owner}`;
+          card.querySelector(".project-name").textContent = project.name;
+          card.querySelector(".project-status").textContent = project.status;
+          card.querySelector(".project-status").setAttribute("aria-label", `Status: ${project.status}`);
+          card.querySelector(".project-status").dataset.tone = toneForStatus(project.status);
+          card.querySelector(".project-activity").textContent = project.recentActivity;
+          card.querySelector(".project-priority").textContent = project.priority;
+          card.querySelector(".project-priority").dataset.tone = toneForPriority(project.priority);
+          card.setAttribute("aria-label", `${project.name}, owned by ${project.owner}`);
+          return card;
+        });
+
+        projectList.replaceChildren(...cards);
+        projectCount.textContent = `${projects.length} ${projects.length === 1 ? "project" : "projects"}`;
+      }
+
+      async function loadProjects() {
+        try {
+          const response = await fetch(projectList.dataset.projectSource);
+          if (!response.ok) {
+            throw new Error(`Project data request failed with status ${response.status}`);
+          }
+
+          const data = await response.json();
+          if (!data || !Array.isArray(data.projects)) {
+            throw new Error("Project data must contain a projects array");
+          }
+          if (data.projects.some((project) => (
+            !project ||
+            ["name", "owner", "status", "recentActivity", "priority"].some(
+              (field) => typeof project[field] !== "string" || !project[field].trim()
+            )
+          ))) {
+            throw new Error("Each project must include non-empty name, owner, status, recentActivity, and priority values");
+          }
+
+          renderProjects(data.projects);
+        } catch (error) {
+          console.error("Unable to load Project Pulse data:", error);
+          projectCount.textContent = "Updates unavailable";
+          showState("Project updates could not be loaded. Please try again later.", true);
+        } finally {
+          projectList.setAttribute("aria-busy", "false");
+        }
+      }
+
+      loadProjects();
+    </script>
+  </body>
+</html>
